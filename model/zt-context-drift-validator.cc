@@ -33,6 +33,10 @@ namespace ns3 {
  
  // Baseline operating context captured during node onboarding
 
+/**
+ * \brief Initializes baseline context and trust for a node.
+ * Captures initial conditions during onboarding for future drift comparison.
+ */
 void
 ContextAttributeStore::StoreBaseline(uint32_t nodeId,
                                      double timeOfDay,
@@ -52,6 +56,10 @@ ContextAttributeStore::StoreBaseline(uint32_t nodeId,
   trustScore[nodeId] = 1.0;
 }
 
+/**
+ * \brief Updates the current context values of a node.
+ * Reflects real-time changes in environment and behavior.
+ */
 void
 ContextAttributeStore::UpdateCurrentContext(uint32_t nodeId,
                                             double timeOfDay,
@@ -63,6 +71,10 @@ ContextAttributeStore::UpdateCurrentContext(uint32_t nodeId,
   currentProximity[nodeId] = proximity;
 }
 
+/**
+ * \brief Calculates weighted drift from baseline context.
+ * Measures deviation using time, congestion, and proximity.
+ */
 double
 ContextAttributeStore::CalculateDrift(uint32_t nodeId,
                                       double wt,
@@ -81,6 +93,10 @@ ContextAttributeStore::CalculateDrift(uint32_t nodeId,
   return wt * dt + wc * dc + wp * dp;
 }
 
+/**
+ * \brief Updates trust using exponential decay based on drift.
+ * Reduces trust as deviation from baseline increases.
+ */
 void
 ContextAttributeStore::UpdateTrust(uint32_t nodeId,
                                    double drift,
@@ -92,6 +108,10 @@ ContextAttributeStore::UpdateTrust(uint32_t nodeId,
     trustScore[nodeId] = 0.0;
 }
 
+/**
+ * \brief Returns the current trust score of a node.
+ * Provides 0 if the node is not found.
+ */
 double
 ContextAttributeStore::GetTrust(uint32_t nodeId) const
 {
@@ -108,6 +128,10 @@ ContextAttributeStore::GetTrust(uint32_t nodeId) const
  * ============================================================
  */ 
 
+/**
+ * \brief Initializes validator with policy engine and context store.
+ * Links trust evaluation with access control system.
+ */
 PeriodicRevalidator::PeriodicRevalidator(ZtPolicyEngine* policy,
                                          ContextAttributeStore* store)
 {
@@ -115,6 +139,10 @@ PeriodicRevalidator::PeriodicRevalidator(ZtPolicyEngine* policy,
   m_store = store;
 }
 
+/**
+ * \brief Sets weights and thresholds for trust evaluation.
+ * Controls drift sensitivity and revocation conditions.
+ */
 void
 PeriodicRevalidator::SetParameters(double wt,
                                    double wc,
@@ -129,12 +157,20 @@ PeriodicRevalidator::SetParameters(double wt,
   TRUST_THRESHOLD = threshold;
 }
 
+/**
+ * \brief Adds a node to periodic validation list.
+ * Ensures node is monitored for trust updates.
+ */
 void
 PeriodicRevalidator::AddActiveNode(uint32_t nodeId)
 {
   activeNodes.insert(nodeId);
 }
 
+/**
+ * \brief Performs periodic drift evaluation and trust update.
+ * Revokes access if trust falls below threshold.
+ */
 void
 PeriodicRevalidator::Revalidate()
 {
